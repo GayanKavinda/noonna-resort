@@ -30,6 +30,10 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    env: {
+      ...process.env,
+      CONTACT_DELIVERY_MODE: "mock",
+    },
   },
   projects: [
     {

@@ -1,8 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useState, useRef, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
-import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Mail,
@@ -16,46 +15,15 @@ import {
   Check,
 } from "lucide-react";
 import { HOTEL_INFO } from "@/lib/constants";
-
-const SUBJECT_OPTIONS = [
-  "Entire Resort Reservation",
-  "Group or Family Private Resort Stay",
-  "Airport Transfer & Arrival",
-  "Experiences & Surf Advice",
-  "Other Inquiry",
-] as const;
-
-const CONTACT_METHOD_OPTIONS = [
-  "Email Response",
-  "WhatsApp Message",
-  "Telephone Call",
-] as const;
-
-const inquirySchema = z.object({
-  fullName: z
-    .string()
-    .trim()
-    .min(2, "Please enter your full name (at least 2 characters)")
-    .max(100, "Full name must be 100 characters or fewer"),
-  email: z
-    .string()
-    .trim()
-    .min(1, "Email address is required")
-    .email("Please enter a valid email address"),
-  subject: z.enum(SUBJECT_OPTIONS, {
-    message: "Please select a subject",
-  }),
-  preferredContact: z.enum(CONTACT_METHOD_OPTIONS, {
-    message: "Please select a preferred contact method",
-  }),
-  message: z
-    .string()
-    .trim()
-    .min(10, "Please enter a message (at least 10 characters)")
-    .max(2000, "Message must be 2000 characters or fewer"),
-});
-
-type InquiryFormValues = z.infer<typeof inquirySchema>;
+import {
+  CONTACT_METHOD_OPTIONS,
+  HONEYPOT_FIELD,
+  SUBJECT_OPTIONS,
+} from "@/lib/contact";
+import {
+  contactInquiryBaseSchema,
+  type ContactInquiryInput,
+} from "@/lib/contactSchema";
 
 interface CompactSelectProps<T extends string> {
   id: string;
@@ -102,8 +70,10 @@ function CompactSelect<T extends string>({
       <button
         id={id}
         type="button"
+        role="combobox"
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-controls={`${id}-listbox`}
         aria-invalid={hasError ? "true" : "false"}
         aria-describedby={ariaDescribedBy}
         onClick={() => setOpen((prev) => !prev)}
@@ -125,6 +95,7 @@ function CompactSelect<T extends string>({
 
       {open && (
         <ul
+          id={`${id}-listbox`}
           role="listbox"
           className="absolute z-30 mt-1.5 w-full bg-white border border-[#D9EAF3] rounded-xl shadow-[0_10px_28px_-6px_rgba(23,63,86,0.14)] py-1 max-h-56 overflow-auto"
         >
@@ -167,9 +138,9 @@ export function ContactInquiry() {
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<InquiryFormValues>({
-    resolver: zodResolver(inquirySchema),
-    mode: "onTouched",
+  } = useForm<ContactInquiryInput>({
+    resolver: zodResolver(contactInquiryBaseSchema),
+    mode: "onSubmit",
     reValidateMode: "onChange",
     defaultValues: {
       fullName: "",
@@ -177,10 +148,12 @@ export function ContactInquiry() {
       subject: SUBJECT_OPTIONS[0],
       preferredContact: CONTACT_METHOD_OPTIONS[0],
       message: "",
+      [HONEYPOT_FIELD]: "",
     },
   });
 
-  const onSubmit = async (data: InquiryFormValues) => {
+  const onSubmit = async (data: ContactInquiryInput) => {
+    if (isSubmitting) return;
     setSubmitNotice(null);
     try {
       const res = await fetch("/api/contact", {
@@ -189,14 +162,29 @@ export function ContactInquiry() {
         body: JSON.stringify(data),
       });
       const payload = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) {
-        throw new Error(payload.error || "Unable to send your message right now.");
+
+      if (res.status === 429) {
+        const retryAfter = res.headers.get("Retry-After");
+        const suffix = retryAfter ? ` Please try again in about ${retryAfter} seconds.` : " Please try again later.";
+        throw new Error(`Too many requests.${suffix}`);
       }
+
+      if (!res.ok) {
+        throw new Error(payload.error || "Unable to send your message right now. Please try again.");
+      }
+
       setSubmitNotice({
         type: "success",
         text: "Thank you — your inquiry has been sent. Our team will respond shortly via your preferred contact method.",
       });
-      reset();
+      reset({
+        fullName: "",
+        email: "",
+        subject: SUBJECT_OPTIONS[0],
+        preferredContact: CONTACT_METHOD_OPTIONS[0],
+        message: "",
+        [HONEYPOT_FIELD]: "",
+      });
     } catch (err) {
       setSubmitNotice({
         type: "error",
@@ -270,6 +258,18 @@ export function ContactInquiry() {
               onSubmit={handleSubmit(onSubmit)}
               noValidate
             >
+              {/* Honeypot field: hidden from users, checked server-side */}
+              <div className="absolute left-[-10000px] top-auto w-px h-px overflow-hidden" aria-hidden="true">
+                <label htmlFor={HONEYPOT_FIELD}>Company</label>
+                <input
+                  id={HONEYPOT_FIELD}
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  {...register(HONEYPOT_FIELD as "company")}
+                />
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label
@@ -445,6 +445,7 @@ export function ContactInquiry() {
               {submitNotice && (
                 <div
                   role="status"
+                  aria-live="polite"
                   style={{ fontSize: "11.5px", lineHeight: "16px" }}
                   className={`rounded-xl border px-3.5 py-2.5 font-body-sm ${
                     submitNotice.type === "success"
@@ -463,7 +464,7 @@ export function ContactInquiry() {
                   style={{ fontSize: "11.5px", lineHeight: "16px" }}
                   className="cursor-pointer inline-flex w-full sm:w-auto items-center justify-center gap-1.5 bg-[#173F56] hover:bg-[#2f6b8f] text-white px-4 sm:px-3.5 py-2.5 sm:py-1.5 rounded-lg font-medium tracking-wide shadow-sm transition-colors disabled:opacity-70"
                 >
-                  <span>Send Message</span>
+                  <span>{isSubmitting ? "Sending..." : "Send Message"}</span>
                   <Send className="w-3 h-3" aria-hidden="true" />
                 </button>
                 <p className="text-[11px] text-[#475569] font-light flex items-center gap-1.5 leading-snug">

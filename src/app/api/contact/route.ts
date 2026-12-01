@@ -1,28 +1,9 @@
-import { Resend } from "resend";
+﻿import { Resend } from "resend";
 import { NextResponse } from "next/server";
-import { z } from "zod";
-
-const SUBJECT_OPTIONS = [
-  "Entire Resort Reservation",
-  "Group or Family Private Resort Stay",
-  "Airport Transfer & Arrival",
-  "Experiences & Surf Advice",
-  "Other Inquiry",
-] as const;
-
-const CONTACT_METHOD_OPTIONS = [
-  "Email Response",
-  "WhatsApp Message",
-  "Telephone Call",
-] as const;
-
-const inquirySchema = z.object({
-  fullName: z.string().trim().min(2).max(100),
-  email: z.string().trim().email(),
-  subject: z.enum(SUBJECT_OPTIONS),
-  preferredContact: z.enum(CONTACT_METHOD_OPTIONS),
-  message: z.string().trim().min(10).max(2000),
-});
+import { CONTACT_MAX_BODY_BYTES, CONTACT_RATE_LIMIT, HONEYPOT_FIELD } from "@/lib/contact";
+import { contactInquiryServerSchema } from "@/lib/contactSchema";
+import { getClientIdentifier } from "@/lib/contactClient";
+import { checkContactRateLimit, resetContactRateLimitForTest } from "@/lib/contactRateLimit";
 
 /** Edit this to match what your team can really promise guests. */
 const RESPONSE_WINDOW = "within 24 hours";
@@ -142,9 +123,6 @@ const sectionLabel = (text: string) => `
 const messagePanel = (safeMessage: string) => `
   <div style="background-color: ${c.ice}; border-left: 4px solid ${c.brand}; border-radius: 4px 14px 14px 4px; padding: 20px 22px; font-size: 15px; line-height: 26px; color: ${c.text}; white-space: pre-wrap; word-break: break-word;">${safeMessage}</div>`;
 
-/* ------------------------------------------------------------------ */
-/* 1) Email to the hotel team                                          */
-/* ------------------------------------------------------------------ */
 function buildTeamEmail(d: {
   safeName: string;
   safeEmail: string;
@@ -157,7 +135,7 @@ function buildTeamEmail(d: {
   gmailHref: string;
 }) {
   const body = `
-    <!-- GUEST & METADATA CARD (shadcn card style) -->
+    <!-- GUEST & METADATA CARD -->
     <tr>
       <td style="padding: 28px 36px 12px 36px;">
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: ${c.ice}; border: 1px solid ${c.mist}; border-radius: 14px; overflow: hidden;">
@@ -239,9 +217,6 @@ function buildTeamEmail(d: {
   });
 }
 
-/* ------------------------------------------------------------------ */
-/* 2) Confirmation / Reply email to the guest (Top tier tech design)   */
-/* ------------------------------------------------------------------ */
 function buildGuestEmail(d: {
   safeFirstName: string;
   safeSubject: string;
@@ -267,10 +242,7 @@ function buildGuestEmail(d: {
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #F8FAFC; padding: 48px 16px;">
     <tr>
       <td align="center">
-        <!-- Main Card (Modern clean aesthetic like X / Stripe / Vercel) -->
         <table role="presentation" width="100%" style="max-width: 560px; background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px; overflow: hidden; box-shadow: 0 4px 24px -2px rgba(15, 23, 42, 0.04);" cellspacing="0" cellpadding="0">
-          
-          <!-- Modern Top Bar -->
           <tr>
             <td style="padding: 32px 36px 24px 36px; border-bottom: 1px solid #F1F5F9;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
@@ -291,8 +263,6 @@ function buildGuestEmail(d: {
               </table>
             </td>
           </tr>
-
-          <!-- Hero Greeting -->
           <tr>
             <td style="padding: 32px 36px 20px 36px;">
               <h1 style="margin: 0 0 10px 0; font-size: 22px; font-weight: 700; color: #0F172A; letter-spacing: -0.02em; line-height: 1.3;">
@@ -303,8 +273,6 @@ function buildGuestEmail(d: {
               </p>
             </td>
           </tr>
-
-          <!-- Your Message Quote Box (Twitter / X quoted post style) -->
           <tr>
             <td style="padding: 0 36px 28px 36px;">
               <div style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 20px;">
@@ -316,33 +284,6 @@ function buildGuestEmail(d: {
               </div>
             </td>
           </tr>
-
-          <!-- Helpful Action / Link Box -->
-          <tr>
-            <td style="padding: 0 36px 36px 36px;">
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #F1F9FD; border: 1px solid #D9EAF3; border-radius: 14px; padding: 18px 20px;">
-                <tr>
-                  <td>
-                    <div style="font-size: 13px; font-weight: 600; color: #173F56; margin-bottom: 4px;">Need instant assistance?</div>
-                    <div style="font-size: 13px; line-height: 20px; color: #475569; margin-bottom: 12px;">
-                      If your travel dates are urgent or you have additional questions, our WhatsApp concierge is active daily.
-                    </div>
-                    <table role="presentation" cellspacing="0" cellpadding="0">
-                      <tr>
-                        <td bgcolor="#0D628A" style="border-radius: 8px; background-color: #0D628A;">
-                          <a href="https://wa.me/94779206951?text=Hello%20Noonna%20Beach%20Hotel,%20following%20up%20on%20my%20inquiry%20regarding%20${encodeURIComponent(d.safeSubject)}" style="display: inline-block; padding: 9px 18px; font-size: 12px; font-weight: 600; color: #FFFFFF; text-decoration: none; border-radius: 8px;">
-                            Chat on WhatsApp &rarr;
-                          </a>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-
-          <!-- Footer -->
           <tr>
             <td style="padding: 24px 36px; background-color: #F8FAFC; border-top: 1px solid #F1F5F9; text-align: center;">
               <p style="margin: 0 0 4px 0; font-size: 12px; font-weight: 600; color: #173F56;">
@@ -356,7 +297,6 @@ function buildGuestEmail(d: {
               </p>
             </td>
           </tr>
-
         </table>
       </td>
     </tr>
@@ -366,15 +306,78 @@ function buildGuestEmail(d: {
   `.trim();
 }
 
+function jsonError(message: string, status: number, headers?: HeadersInit) {
+  return NextResponse.json({ error: message }, { status, headers });
+}
+
+function isJsonContentType(request: Request) {
+  const ct = request.headers.get("content-type") || "";
+  return ct.toLowerCase().includes("application/json");
+}
+
+async function readJsonWithLimit(request: Request): Promise<{ ok: true; data: unknown } | { ok: false; response: NextResponse }> {
+  const len = request.headers.get("content-length");
+  if (len && Number(len) > CONTACT_MAX_BODY_BYTES) {
+    return { ok: false, response: jsonError("Request is too large.", 413) };
+  }
+  const text = await request.text();
+  const size = new TextEncoder().encode(text).length;
+  if (size > CONTACT_MAX_BODY_BYTES) {
+    return { ok: false, response: jsonError("Request is too large.", 413) };
+  }
+  try {
+    return { ok: true, data: JSON.parse(text) };
+  } catch {
+    return { ok: false, response: jsonError("Invalid request format.", 400) };
+  }
+}
+
+function withSecurityHeaders(res: NextResponse, extra?: HeadersInit) {
+  if (extra) {
+    const h = new Headers(extra);
+    h.forEach((v, k) => res.headers.set(k, v));
+  }
+  res.headers.set("Cache-Control", "no-store");
+  return res;
+}
+
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const parsed = inquirySchema.safeParse(body);
+    if (!isJsonContentType(request)) {
+      return withSecurityHeaders(jsonError("Unsupported content type.", 415));
+    }
 
+    const bodyResult = await readJsonWithLimit(request);
+    if (!bodyResult.ok) return withSecurityHeaders(bodyResult.response);
+
+    const parsed = contactInquiryServerSchema.safeParse(bodyResult.data);
     if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Invalid inquiry details. Please check your form and try again." },
-        { status: 400 }
+      return withSecurityHeaders(
+        jsonError("Invalid inquiry details. Please check your form and try again.", 400)
+      );
+    }
+
+    // Honeypot: if filled, safely accept without processing/sending.
+    const honeypotValue = (parsed.data as Record<string, unknown>)[HONEYPOT_FIELD];
+    if (typeof honeypotValue === "string" && honeypotValue.trim().length > 0) {
+      return withSecurityHeaders(NextResponse.json({ ok: true }, { status: 200 }));
+    }
+
+    const identifier = getClientIdentifier(request);
+    const deliveryMode = process.env.CONTACT_DELIVERY_MODE;
+
+    // Test-only deterministic isolation for automated tests (unavailable in normal production mode).
+    if (deliveryMode === "mock" && request.headers.get("x-test-reset-rate-limit") === "1") {
+      resetContactRateLimitForTest(identifier);
+    }
+
+    const rate = await checkContactRateLimit(identifier);
+    if (!rate.ok) {
+      const retryAfter = rate.retryAfterSeconds ?? CONTACT_RATE_LIMIT.windowSeconds;
+      return withSecurityHeaders(
+        jsonError("Too many requests. Please try again later.", 429, {
+          "Retry-After": String(retryAfter),
+        })
       );
     }
 
@@ -382,18 +385,22 @@ export async function POST(request: Request) {
     const to = process.env.CONTACT_EMAIL;
     const from = process.env.RESEND_FROM_EMAIL || "Noonna Beach Hotel <onboarding@resend.dev>";
 
-    if (!apiKey || !to) {
-      return NextResponse.json(
-        {
-          error:
-            "Online message delivery is not configured yet. Please contact us directly via WhatsApp or phone.",
-        },
-        { status: 503 }
+    if (deliveryMode !== "mock" && (!apiKey || !to)) {
+      return withSecurityHeaders(
+        jsonError(
+          "Online message delivery is not configured yet. Please contact us directly via WhatsApp or phone.",
+          503
+        )
       );
     }
 
     const { fullName, email, subject, preferredContact, message } = parsed.data;
-    const resend = new Resend(apiKey);
+
+    if (deliveryMode === "mock") {
+      return withSecurityHeaders(NextResponse.json({ ok: true }, { status: 200 }));
+    }
+
+    const resend = new Resend(apiKey as string);
 
     const receivedAt = new Date().toLocaleString("en-GB", {
       timeZone: "Asia/Colombo",
@@ -414,12 +421,7 @@ export async function POST(request: Request) {
     const safeFirstName = escapeHtml(fullName.trim().split(/\s+/)[0]);
 
     const replySubject = `Re: ${subject}, Noonna Beach Hotel`;
-
-    // The address goes into the mailto path as plain text. Encoding the "@"
-    // (what encodeURIComponent does) leaves the To field empty in some mail apps.
     const mailtoHref = escapeHtml(`mailto:${email}?subject=${encodeURIComponent(replySubject)}`);
-
-    // Opens a Gmail compose window with To and Subject already filled in.
     const gmailHref = escapeHtml(
       `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(replySubject)}`
     );
@@ -441,7 +443,7 @@ export async function POST(request: Request) {
 
     const { error } = await resend.emails.send({
       from,
-      to: [to],
+      to: [to as string],
       replyTo: email,
       subject: `[Website Inquiry] ${subject}, ${fullName}`,
       text: plainText,
@@ -459,20 +461,20 @@ export async function POST(request: Request) {
     });
 
     if (error) {
-      return NextResponse.json(
-        { error: "We couldn't send your message right now. Please try again or contact us via WhatsApp." },
-        { status: 502 }
+      return withSecurityHeaders(
+        jsonError(
+          "We couldn't send your message right now. Please try again or contact us via WhatsApp.",
+          502
+        )
       );
     }
 
-    // Confirmation to the guest.
-    // NOTE: On free/unverified Resend accounts (using onboarding@resend.dev), Resend strictly blocks
-    // sending to any recipient other than the registered account owner's email address.
+    // Best-effort guest confirmation (failure does not affect accepted team delivery).
     try {
       const guestResult = await resend.emails.send({
         from,
         to: [email],
-        replyTo: to,
+        replyTo: to as string,
         subject: "We received your inquiry, Noonna Beach Hotel",
         text: [
           `Thank you, ${fullName.trim().split(/\s+/)[0]}.`,
@@ -490,17 +492,32 @@ export async function POST(request: Request) {
       });
 
       if (guestResult.error) {
-        console.warn("[Resend Warning] Guest confirmation could not be delivered:", guestResult.error.message);
+        console.warn("[contact] Guest confirmation could not be delivered.");
       }
-    } catch (guestError) {
-      console.error("[Resend Error] Guest confirmation email failed:", guestError);
+    } catch {
+      console.warn("[contact] Guest confirmation failed.");
     }
 
-    return NextResponse.json({ ok: true });
+    return withSecurityHeaders(NextResponse.json({ ok: true }, { status: 200 }));
   } catch {
-    return NextResponse.json(
-      { error: "Something went wrong. Please try again or contact us via WhatsApp." },
-      { status: 500 }
+    return withSecurityHeaders(
+      jsonError("Something went wrong. Please try again or contact us via WhatsApp.", 500)
     );
   }
+}
+
+export async function GET() {
+  return withSecurityHeaders(jsonError("Method not allowed.", 405, { Allow: "POST" }));
+}
+
+export async function PUT() {
+  return withSecurityHeaders(jsonError("Method not allowed.", 405, { Allow: "POST" }));
+}
+
+export async function DELETE() {
+  return withSecurityHeaders(jsonError("Method not allowed.", 405, { Allow: "POST" }));
+}
+
+export async function PATCH() {
+  return withSecurityHeaders(jsonError("Method not allowed.", 405, { Allow: "POST" }));
 }

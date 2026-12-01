@@ -1,0 +1,55 @@
+# Version control & OS metadata
+.git
+.gitignore
+.gitattributes
+.DS_Store
+Thumbs.db
+
+# Dependencies & build output
+node_modules
+.next
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Testing, Playwright & QA evidence (not needed in Docker image)
+tests
+playwright.config.ts
+playwright-report
+test-results
+qa-evidence
+
+# Local tools, design assets & docs (not needed in production image)
+design-references
+docs
+scripts
+deploy-tunnel.ps1
+README.md
+AGENTS.md
+git-status*.txt
+
+# Temporary, scratch & log files
+tmp
+tmp_*
+*.tmp
+.tmp*
+*.log
+
+# Editor & IDE configs
+.vscode
+.idea
+.cursor
+.kilo
+.agents
+
+# Docker files themselves
+Dockerfile*
+.dockerignore
+docker-compose*.yml
+
