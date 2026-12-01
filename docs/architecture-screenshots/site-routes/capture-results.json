@@ -1,0 +1,140 @@
+{
+  "baseURL": "http://127.0.0.1:3001",
+  "viewport": "1440x1000",
+  "fullPage": true,
+  "scrollRevealPass": true,
+  "captures": [
+    {
+      "name": "home",
+      "route": "/",
+      "status": 200,
+      "file": "home.jpg"
+    },
+    {
+      "name": "stay",
+      "route": "/stay",
+      "status": 200,
+      "file": "stay.jpg"
+    },
+    {
+      "name": "experiences",
+      "route": "/experiences",
+      "status": 200,
+      "file": "experiences.jpg"
+    },
+    {
+      "name": "dining",
+      "route": "/experiences/dining",
+      "status": 200,
+      "file": "dining.jpg"
+    },
+    {
+      "name": "southern-heritage",
+      "route": "/experiences/southern-heritage-coastal-expeditions",
+      "status": 200,
+      "file": "southern-heritage.jpg"
+    },
+    {
+      "name": "midigama-beach",
+      "route": "/experiences/midigama-beach",
+      "status": 200,
+      "file": "midigama-beach.jpg"
+    },
+    {
+      "name": "abimanagama-beach",
+      "route": "/experiences/abimanagama-beach",
+      "status": 200,
+      "file": "abimanagama-beach.jpg"
+    },
+    {
+      "name": "weligama-beach",
+      "route": "/experiences/weligama-beach",
+      "status": 200,
+      "file": "weligama-beach.jpg"
+    },
+    {
+      "name": "ahangama-beach",
+      "route": "/experiences/ahangama-beach",
+      "status": 200,
+      "file": "ahangama-beach.jpg"
+    },
+    {
+      "name": "lazy-left-surf-break",
+      "route": "/experiences/lazy-left-surf-break",
+      "status": 200,
+      "file": "lazy-left-surf-break.jpg"
+    },
+    {
+      "name": "rams-right-surf-break",
+      "route": "/experiences/rams-right-surf-break",
+      "status": 200,
+      "file": "rams-right-surf-break.jpg"
+    },
+    {
+      "name": "awee-coco-secret-pool",
+      "route": "/experiences/awee-coco-secret-pool",
+      "status": 200,
+      "file": "awee-coco-secret-pool.jpg"
+    },
+    {
+      "name": "secret-jungle-beach",
+      "route": "/experiences/secret-jungle-beach",
+      "status": 200,
+      "file": "secret-jungle-beach.jpg"
+    },
+    {
+      "name": "polhena-beach-coral-reef",
+      "route": "/experiences/polhena-beach-coral-reef",
+      "status": 200,
+      "file": "polhena-beach-coral-reef.jpg"
+    },
+    {
+      "name": "secret-beach-mirissa",
+      "route": "/experiences/secret-beach-mirissa",
+      "status": 200,
+      "file": "secret-beach-mirissa.jpg"
+    },
+    {
+      "name": "coconut-tree-hill",
+      "route": "/experiences/coconut-tree-hill",
+      "status": 404,
+      "file": "coconut-tree-hill.jpg"
+    },
+    {
+      "name": "parrot-rock",
+      "route": "/experiences/parrot-rock",
+      "status": 200,
+      "file": "parrot-rock.jpg"
+    },
+    {
+      "name": "mirissa-coastal-promontory",
+      "route": "/experiences/mirissa-coastal-promontory",
+      "status": 200,
+      "file": "mirissa-coastal-promontory.jpg"
+    },
+    {
+      "name": "gallery",
+      "route": "/gallery",
+      "status": 200,
+      "file": "gallery.jpg"
+    },
+    {
+      "name": "contact",
+      "route": "/contact",
+      "status": 200,
+      "file": "contact.jpg"
+    },
+    {
+      "name": "privacy",
+      "route": "/privacy",
+      "status": 200,
+      "file": "privacy.jpg"
+    },
+    {
+      "name": "terms",
+      "route": "/terms",
+      "status": 200,
+      "file": "terms.jpg"
+    }
+  ]
+}

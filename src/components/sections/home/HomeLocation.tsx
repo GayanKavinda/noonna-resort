@@ -26,7 +26,7 @@ export const HomeLocation: React.FC = () => {
 
             {/* 3 Transit Items */}
             <div className="mb-8 space-y-3.5 font-sans sm:mb-10">
-              <div className="flex items-start gap-4 rounded-2xl border border-[#D9EAF3] bg-white p-4 shadow-[0_2px_12px_-4px_rgba(23,63,86,0.03)] transition-all duration-200 hover:border-[#2f6b8f]/50">
+              <div className="flex items-start gap-4 rounded-2xl border-[1.5px] border-[#C9DFEC] bg-white p-4 shadow-[0_2px_12px_-4px_rgba(23,63,86,0.03)] transition-all duration-200 hover:border-[#2f6b8f]/55">
                 <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#D9EAF3] bg-[#D9EAF3]/50 text-[#2f6b8f]">
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064" />
@@ -42,7 +42,7 @@ export const HomeLocation: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-start gap-4 rounded-2xl border border-[#D9EAF3] bg-white p-4 shadow-[0_2px_12px_-4px_rgba(23,63,86,0.03)] transition-all duration-200 hover:border-[#2f6b8f]/50">
+              <div className="flex items-start gap-4 rounded-2xl border-[1.5px] border-[#C9DFEC] bg-white p-4 shadow-[0_2px_12px_-4px_rgba(23,63,86,0.03)] transition-all duration-200 hover:border-[#2f6b8f]/55">
                 <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#D9EAF3] bg-[#D9EAF3]/50 text-[#2f6b8f]">
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
@@ -58,7 +58,7 @@ export const HomeLocation: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-start gap-4 rounded-2xl border border-[#D9EAF3] bg-white p-4 shadow-[0_2px_12px_-4px_rgba(23,63,86,0.03)] transition-all duration-200 hover:border-[#2f6b8f]/50">
+              <div className="flex items-start gap-4 rounded-2xl border-[1.5px] border-[#C9DFEC] bg-white p-4 shadow-[0_2px_12px_-4px_rgba(23,63,86,0.03)] transition-all duration-200 hover:border-[#2f6b8f]/55">
                 <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#D9EAF3] bg-[#D9EAF3]/50 text-[#2f6b8f]">
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
